@@ -1,0 +1,22 @@
+# robots.txt - rendiweb.com
+# Web feta amb WordPress
+
+User-agent: *
+Disallow: /wp-admin/
+Allow: /wp-admin/admin-ajax.php
+Disallow: /wp-login.php
+Disallow: /xmlrpc.php
+Disallow: /readme.html
+Disallow: /license.txt
+Disallow: /?s=
+Disallow: /search/
+Disallow: /trackback/
+Disallow: /*/trackback/
+Disallow: /feed/
+Disallow: /*/feed/
+Disallow: /comments/feed/
+Allow: /wp-content/uploads/
+Allow: /*.css$
+Allow: /*.js$
+
+Sitemap: https://rendiweb.com/wp-sitemap.xml
