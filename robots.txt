@@ -19,4 +19,4 @@ Allow: /wp-content/uploads/
 Allow: /*.css$
 Allow: /*.js$
 
-Sitemap: https://rendiweb.com/wp-sitemap.xml
+Sitemap: https://rendiweb.com/sitemap_index.xml
