@@ -89,7 +89,7 @@ switch ($action) {
         }
         $url    = validate_url((string) ($_POST['url'] ?? ''));
         $preset = (string) ($_POST['preset'] ?? '');
-        $title  = mb_substr((string) ($_POST['title'] ?? ''), 0, 200);
+        $title  = str_cut((string) ($_POST['title'] ?? ''), 200);
         if (!isset(presets()[$preset])) {
             json_error('Format no vàlid.');
         }
@@ -114,24 +114,24 @@ switch ($action) {
         }
         $id  = (string) ($_POST['id'] ?? '');
         $job = own_job($id, $myJobs);
-        kill_job($job);
+        kill_job($id, $job);
         $_SESSION['jobs'] = array_values(array_diff($myJobs, [$id]));
         session_write_close();
         usleep(300000);
-        rrmdir(job_dir($id));
+        rrmdir_retry(job_dir($id));
         json_out(['ok' => true]);
 
     /* ---- Envia el fitxer al navegador ---- */
     case 'file':
         $id   = (string) ($_GET['id'] ?? '');
         own_job($id, $myJobs);
-        $file = is_file(job_dir($id) . '/exit') ? job_output_file($id) : null;
+        $file = job_finished($id) ? job_output_file($id) : null;
         if ($file === null) {
             http_response_code(404);
             exit('Fitxer no disponible.');
         }
 
-        $name     = basename($file);
+        $name     = file_basename($file);
         $fallback = preg_replace('/[^A-Za-z0-9._ -]+/', '_', $name);
         $types    = ['mp4' => 'video/mp4', 'webm' => 'video/webm', 'mkv' => 'video/x-matroska', 'mp3' => 'audio/mpeg', 'm4a' => 'audio/mp4'];
         $ext      = strtolower(pathinfo($name, PATHINFO_EXTENSION));

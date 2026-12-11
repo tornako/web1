@@ -21,13 +21,41 @@ servir [yt-dlp](https://github.com/yt-dlp/yt-dlp) i `ffmpeg`.
 - Els fitxers s'esborren sols passada una hora (configurable).
 - Disseny responsive amb mode clar/fosc automàtic.
 
-## Requisits
+## 🪟 Windows amb XAMPP (al teu ordinador)
 
-- PHP **8.1** o superior, amb les funcions `proc_open` i `shell_exec` habilitades
+1. **Instal·la [XAMPP](https://www.apachefriends.org/)** si encara no el tens
+   (cal PHP 8.1 o superior; les versions actuals de XAMPP ja el porten).
+2. **Copia aquesta carpeta** a `C:\xampp\htdocs\youtube`
+   (des de GitHub: *Code → Download ZIP* i descomprimeix-lo allà).
+3. **Fes doble clic a `windows\preparar.bat`.** Baixa `yt-dlp.exe` i `ffmpeg.exe`
+   a la carpeta `bin\` del projecte (uns 220 MB). No cal tocar el PATH ni res més.
+4. **Obre el XAMPP Control Panel i engega Apache.**
+5. Ves a **<http://localhost/youtube>** i ja pots descarregar.
+
+Els fitxers es guarden temporalment a `tmp\` i el navegador te'ls baixa a la
+teva carpeta de Descàrregues.
+
+**Manteniment:** quan una descàrrega falli de cop amb vídeos que abans anaven bé,
+torna a executar `windows\preparar.bat`. Actualitza yt-dlp, perquè YouTube canvia sovint.
+
+**Si alguna cosa no va:**
+- *"No s'ha pogut executar yt-dlp"* → no has executat `preparar.bat`, o
+  l'antivirus ha bloquejat `bin\yt-dlp.exe` (afegeix-hi una excepció).
+- *Es queda a "Preparant…" i després dona error* → la descàrrega es fa amb
+  `C:\xampp\php\php.exe`. Si el teu XAMPP és a una altra ruta, posa-la a
+  `config.local.php`:
+  ```php
+  <?php return ['php_path' => 'D:\\xampp\\php\\php.exe'];
+  ```
+- En local no cal contrasenya: amb `localhost` només hi pots entrar tu.
+
+## Requisits (servidor Linux/macOS)
+
+- PHP **8.1** o superior, amb les funcions `proc_open`, `popen`/`exec` i `shell_exec` habilitades
   (en molts allotjaments compartits estan desactivades: cal un VPS o un hosting que les permeti).
+- El PHP de línia d'ordres (`php`), que executa les descàrregues en segon pla (`worker.php`).
 - [`yt-dlp`](https://github.com/yt-dlp/yt-dlp#installation) actualitzat.
 - `ffmpeg` (per unir vídeo i àudio i per convertir a MP3).
-- Linux / macOS (fa servir `sh` per llançar les descàrregues en segon pla).
 
 ### Instal·lar yt-dlp i ffmpeg (Debian/Ubuntu)
 
@@ -76,15 +104,15 @@ i obre <http://localhost:8000>.
    ];
    ```
 
-Els `.htaccess` inclosos ja bloquegen l'accés a `config*.php`, `lib.php` i `tmp/`.
+Els `.htaccess` inclosos ja bloquegen l'accés a `config*.php`, `lib.php`, `worker.php`, `tmp/`, `bin/` i `windows/`.
 
 ### Nginx
 
 Afegeix-ho al bloc `server` per protegir els fitxers interns:
 
 ```nginx
-location ~ ^/(tmp|\.git)/ { deny all; }
-location ~ ^/(config(\.local)?|lib)\.php$ { deny all; }
+location ~ ^/(tmp|bin|windows|\.git)/ { deny all; }
+location ~ ^/(config(\.local)?|lib|worker)\.php$ { deny all; }
 ```
 
 Si les descàrregues són grans, puja `fastcgi_read_timeout` i, a PHP,
@@ -97,8 +125,9 @@ posa els canvis a `config.local.php` (que no es puja al repositori).
 
 | Opció | Per defecte | Què fa |
 |---|---|---|
-| `ytdlp_path` | `yt-dlp` | Ruta a l'executable |
-| `ffmpeg_path` | *(PATH)* | Ruta a ffmpeg |
+| `ytdlp_path` | *(auto)* | Ruta a yt-dlp (`bin/` o el PATH) |
+| `ffmpeg_path` | *(auto)* | Ruta a ffmpeg (`bin/` o el PATH) |
+| `php_path` | *(auto)* | Ruta al PHP de línia d'ordres |
 | `tmp_dir` | `./tmp` | On es guarden les descàrregues |
 | `job_ttl` | `3600` | Segons abans d'esborrar un fitxer |
 | `max_concurrent_jobs` | `3` | Descàrregues simultànies màximes |
@@ -125,7 +154,10 @@ fitxer fora de la carpeta pública i afegir:
 index.php        Interfície (i formulari d'accés si hi ha contrasenya)
 api.php          API JSON: info, start, status, cancel, file
 lib.php          Funcions: validació, yt-dlp, gestió de descàrregues
+worker.php       Procés en segon pla que executa yt-dlp (no s'obre des del web)
 config.php       Configuració per defecte
+windows/         preparar.bat: instal·la yt-dlp i ffmpeg a bin/ (Windows)
+bin/             yt-dlp i ffmpeg locals (opcional, no es puja al repositori)
 assets/app.js    Lògica del navegador
 assets/style.css Estils
 tmp/             Descàrregues temporals (no accessible des del web)
