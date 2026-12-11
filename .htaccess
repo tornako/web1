@@ -1,0 +1,8 @@
+# Bloqueja l'accés directe als fitxers interns i a la carpeta temporal.
+<FilesMatch "^(config(\.local)?\.php|lib\.php|README\.md)$">
+    Require all denied
+</FilesMatch>
+RedirectMatch 404 ^/(.*/)?(tmp|\.git)(/|$)
+
+Options -Indexes
+DirectoryIndex index.php
